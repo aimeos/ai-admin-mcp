@@ -30,7 +30,7 @@ abstract class Delete extends Base
 		$manager = $this->manager();
 		$prefix = str_replace( '/', '.', $this->domain() );
 
-		$filter = $manager->filter()->add( $prefix . '.id', '==', $ids )->slice( 0, count( $ids ) );
+		$filter = $this->filter()->add( $prefix . '.id', '==', $ids )->slice( 0, count( $ids ) );
 		$items = $manager->search( $filter );
 
 		foreach( $items as $item ) {

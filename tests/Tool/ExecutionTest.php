@@ -748,7 +748,8 @@ class ExecutionTest extends \PHPUnit\Framework\TestCase
 	{
 		$manager = \Aimeos\MShop::create( $this->context, 'order' );
 		$service = $manager->createService()->setCode( 'unitpaymentcode' )->setType( 'payment' );
-		$order = $manager->save( $manager->create()->addService( $service, 'payment' ) );
+		$product = $manager->createProduct()->setProductCode( 'CNC' )->setQuantity( 1 );
+		$order = $manager->save( $manager->create()->off()->addProduct( $product )->addService( $service, 'payment' ) );
 		$serviceId = $order->getService( 'payment', 0 )->getId();
 
 		try
@@ -766,6 +767,35 @@ class ExecutionTest extends \PHPUnit\Framework\TestCase
 		finally
 		{
 			$manager->delete( $order->getId() );
+		}
+	}
+
+
+	public function testOrderToolsHideInheritedParentOrders() : void
+	{
+		$manager = \Aimeos\MShop::create( $this->context, 'order' );
+		$product = $manager->createProduct()->setProductCode( 'CNC' )->setQuantity( 1 );
+		$order = $manager->save( $manager->create()->off()->addProduct( $product ) );
+
+		try
+		{
+			$this->setChildLocale();
+
+			$result = ( new \Aimeos\Admin\Mcp\Tool\Order\Search( $this->context ) )->execute( [
+				'filter' => ['==' => ['order.id' => $order->getId()]]
+			] );
+
+			$this->assertSame( [], $result['items'] );
+
+			$this->expectException( \Aimeos\MShop\Exception::class );
+			$this->expectExceptionCode( 404 );
+
+			( new \Aimeos\Admin\Mcp\Tool\Order\Get( $this->context ) )->execute( ['id' => $order->getId()] );
+		}
+		finally
+		{
+			$this->context = \TestHelper::context();
+			\Aimeos\MShop::create( $this->context, 'order' )->delete( $order->getId() );
 		}
 	}
 
@@ -1230,6 +1260,24 @@ class ExecutionTest extends \PHPUnit\Framework\TestCase
 
 		// the order plugins would check the products, e.g. their stock levels
 		return $manager->create()->off()->addProduct( $product )->addService( $service, 'payment' );
+	}
+
+
+	/**
+	 * Uses a child site of "unittest" which inherits the items of its parent site like in marketplaces
+	 */
+	private function setChildLocale() : void
+	{
+		$locale = $this->context->locale();
+		$siteid = $locale->getSiteId() . '99.';
+		$sites = [
+			\Aimeos\MShop\Locale\Manager\Base::SITE_ONE => $siteid,
+			\Aimeos\MShop\Locale\Manager\Base::SITE_PATH => [$locale->getSiteId(), $siteid],
+			\Aimeos\MShop\Locale\Manager\Base::SITE_SUBTREE => $siteid,
+		];
+
+		$values = ['locale.siteid' => $siteid] + $locale->toArray( true );
+		$this->context->setLocale( new \Aimeos\MShop\Locale\Item\Standard( $values, $locale->getSiteItem(), $sites ) );
 	}
 
 

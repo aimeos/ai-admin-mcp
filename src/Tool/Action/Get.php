@@ -27,7 +27,7 @@ abstract class Get extends Base
 
 	protected function run( array $arguments ) : array
 	{
-		$item = $this->manager()->get( (string) $arguments['id'], (array) ( $arguments['include'] ?? [] ) );
+		$item = $this->item( (string) $arguments['id'], (array) ( $arguments['include'] ?? [] ) );
 
 		return ['item' => $this->items()->toArray( $this->filterItem( $item ), $this->resultDomain() )];
 	}

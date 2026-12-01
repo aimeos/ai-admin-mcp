@@ -32,7 +32,7 @@ abstract class Search extends Base
 	protected function run( array $arguments ) : array
 	{
 		$manager = $this->manager();
-		$filter = $manager->filter()
+		$filter = $this->filter()
 			->order( (array) ( $arguments['sort'] ?? [] ) )
 			->slice( (int) ( $arguments['offset'] ?? 0 ), (int) ( $arguments['limit'] ?? 100 ) );
 		$this->addAccessFilter( $filter );
