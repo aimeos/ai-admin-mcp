@@ -35,7 +35,7 @@ abstract class Save extends Base
 
 		if( $ids )
 		{
-			$filter = $manager->filter()->add( $prefix . '.id', '==', $ids )->slice( 0, count( $ids ) );
+			$filter = $this->filter()->add( $prefix . '.id', '==', $ids )->slice( 0, count( $ids ) );
 			$existing = $manager->search( $filter, $this->references( $entries ) );
 
 			// unknown IDs would only update nothing, checked first because uploads are stored immediately

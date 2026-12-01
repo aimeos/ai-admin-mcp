@@ -33,7 +33,7 @@ abstract class Aggregate extends Base
 	protected function run( array $arguments ) : array
 	{
 		$manager = $this->manager();
-		$filter = $manager->filter()
+		$filter = $this->filter()
 			->order( (array) ( $arguments['sort'] ?? [] ) )
 			->slice( 0, (int) ( $arguments['limit'] ?? 10000 ) );
 		$this->addAccessFilter( $filter );
